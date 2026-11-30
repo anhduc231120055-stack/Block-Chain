@@ -17,7 +17,6 @@ echo [2/4] Dang trien khai Smart Contracts, nap 1000 ETH va khoi tao Cho dNFT...
 call npm run deploy:local
 call npx hardhat run scripts/fund-user.ts --network localhost
 call npx hardhat run scripts/seed-marketplace.ts --network localhost
-call npx hardhat run scripts/add-level3-tokens.ts --network localhost
 
 echo [3/4] Dang khoi dong Chainlink VRF Auto-Listener Daemon...
 start "2. Chainlink VRF Daemon" cmd /k "npx hardhat run scripts/vrf-listener.ts --network localhost"
