@@ -10,25 +10,25 @@ import { createConfig, http } from "wagmi";
 import { hardhat, sepolia } from "wagmi/chains";
 
 const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
+const hasValidWalletConnectId = Boolean(projectId && projectId.trim().length > 10);
 
-// If user provides a real WalletConnect project ID, include it; otherwise use injected wallets
-// to avoid background WebSocket connection drops on localhost.
-const defaultWallets = [metaMaskWallet, injectedWallet, coinbaseWallet, rainbowWallet];
-
-if (projectId && projectId.trim().length > 10) {
-  defaultWallets.push(walletConnectWallet);
-}
+// Only load WalletConnect-backed connectors when a real WalletConnect Project ID is configured.
+// On localhost/demo without a Project ID, rely on injected browser wallets + EIP-6963 auto-discovery
+// (which detects MetaMask extension directly without opening background WalletConnect WebSockets).
+const defaultWallets = hasValidWalletConnectId
+  ? [metaMaskWallet, injectedWallet, coinbaseWallet, rainbowWallet, walletConnectWallet]
+  : [injectedWallet];
 
 const connectors = connectorsForWallets(
   [
     {
-      groupName: "Ví Khuyên Dùng (Recommended)",
+      groupName: "Ví Trình Duyệt (Browser Extension)",
       wallets: defaultWallets,
     },
   ],
   {
     appName: "Dynamic NFT Evolution",
-    projectId: projectId || "3a8170812b534d0ff9d794f168a3dccb",
+    projectId: projectId || "00000000000000000000000000000000",
   }
 );
 
