@@ -41,9 +41,17 @@ export default function DashboardView({
   onNavigateToTab,
 }: DashboardViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [pageOffset, setPageOffset] = useState(0);
 
-  // Items to display in carousel / grid: prioritize user's NFTs, fallback to all NFTs
-  const displayItems = userNFTs.length > 0 ? userNFTs : allNFTs;
+  const hasOwnNFTs = Boolean(userAddress && userNFTs.length > 0);
+  // Show user's own NFTs when connected and owning >= 1; otherwise preview network marketplace dNFTs
+  const displayItems = hasOwnNFTs ? userNFTs : allNFTs;
+
+  const sectionTitle = hasOwnNFTs
+    ? "Chiến Binh Của Bạn"
+    : userAddress
+    ? "Chiến Binh Trên Sàn (Bạn chưa có NFT)"
+    : "Chiến Binh Nổi Bật Trên Chợ";
 
   const filteredItems = displayItems.filter((nft) => {
     const q = searchQuery.toLowerCase();
@@ -51,6 +59,10 @@ export default function DashboardView({
     const levelName = LEVEL_CONFIGS[Number(nft.stats.level)]?.name.toLowerCase() || "";
     return tokenIdStr.includes(q) || levelName.includes(q) || nft.tokenId.toString() === q;
   });
+
+  const maxOffset = Math.max(0, filteredItems.length - 3);
+  const safeOffset = Math.min(pageOffset, maxOffset);
+  const visibleItems = filteredItems.slice(safeOffset, safeOffset + 3);
 
   // Color theme per level matching the reference image's vibrant cards
   const getCardTheme = (level: number) => {
@@ -152,26 +164,39 @@ export default function DashboardView({
         </div>
       )}
 
-      {/* SECTION 1: Your Collectibles (Cards Carousel / Grid) */}
+      {/* SECTION 1: Collectibles (Cards Carousel / Grid) */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <h2 className="text-lg font-bold text-white tracking-tight">Chiến Binh Của Bạn</h2>
+            <h2 className="text-lg font-bold text-white tracking-tight">{sectionTitle}</h2>
             <span className="text-xs text-slate-400 font-mono">({displayItems.length})</span>
+            {!hasOwnNFTs && (
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold">
+                Xem trước toàn mạng
+              </span>
+            )}
           </div>
 
           <div className="flex items-center space-x-3">
             <button
-              onClick={() => onNavigateToTab("inventory")}
+              onClick={() => onNavigateToTab(hasOwnNFTs ? "inventory" : "marketplace")}
               className="text-xs font-semibold text-uifry-blue hover:text-blue-400 transition"
             >
               Xem Tất Cả
             </button>
             <div className="flex items-center space-x-1.5">
-              <button className="p-1.5 rounded-full bg-uifry-pill border border-uifry-border text-slate-400 hover:text-white transition">
+              <button
+                onClick={() => setPageOffset((prev) => Math.max(0, prev - 3))}
+                disabled={safeOffset === 0}
+                className="p-1.5 rounded-full bg-uifry-pill border border-uifry-border text-slate-400 hover:text-white disabled:opacity-40 transition"
+              >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <button className="p-1.5 rounded-full bg-uifry-pill border border-uifry-border text-slate-400 hover:text-white transition">
+              <button
+                onClick={() => setPageOffset((prev) => Math.min(maxOffset, prev + 3))}
+                disabled={safeOffset >= maxOffset}
+                className="p-1.5 rounded-full bg-uifry-pill border border-uifry-border text-slate-400 hover:text-white disabled:opacity-40 transition"
+              >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -185,7 +210,7 @@ export default function DashboardView({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredItems.slice(0, 3).map((nft) => {
+            {visibleItems.map((nft) => {
               const level = Number(nft.stats.level);
               const config = LEVEL_CONFIGS[level] || LEVEL_CONFIGS[1];
               const theme = getCardTheme(level);
