@@ -73,7 +73,7 @@ export default function ProfilePanel({
     : "0.00";
 
   return (
-    <aside className="w-80 flex-shrink-0 flex flex-col p-5 bg-uifry-sidebar/90 border-l border-uifry-border/70 backdrop-blur-xl space-y-6">
+    <aside className="w-80 flex-shrink-0 flex flex-col p-4 bg-uifry-sidebar/90 border-l border-uifry-border/70 backdrop-blur-xl space-y-4 overflow-y-auto max-h-screen">
       {/* Top Header */}
       <div className="flex items-center justify-between">
         <h2 className="text-base font-bold text-white tracking-wide">Hồ Sơ Của Bạn</h2>
@@ -82,18 +82,32 @@ export default function ProfilePanel({
         </div>
       </div>
 
+      {/* Prominent RainbowKit Wallet Connect Button at TOP so it's never hidden */}
+      <div className="flex justify-center">
+        <ConnectButton
+          label="Kết Nối Ví MetaMask"
+          showBalance={false}
+          chainStatus="icon"
+          accountStatus="address"
+        />
+      </div>
+
       {/* User Avatar & Identity */}
-      <div className="flex flex-col items-center text-center space-y-3">
+      <div className="flex flex-col items-center text-center space-y-2">
         <div className="relative group">
-          <div className="w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-blue-600 via-cyan-400 to-indigo-600 shadow-lg shadow-blue-500/20">
+          <div className="w-16 h-16 rounded-full p-1 bg-gradient-to-tr from-blue-600 via-cyan-400 to-indigo-600 shadow-lg shadow-blue-500/20">
             <div className="w-full h-full rounded-full bg-slate-900 flex items-center justify-center overflow-hidden border-2 border-slate-950">
-              <span className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-cyan-200 bg-clip-text text-transparent">
+              <span className="text-xl font-bold bg-gradient-to-r from-blue-400 to-cyan-200 bg-clip-text text-transparent">
                 {userAddress ? userAddress.slice(2, 4).toUpperCase() : "WO"}
               </span>
             </div>
           </div>
-          <span className="absolute bottom-0 right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-slate-900 flex items-center justify-center text-[9px] font-bold text-white">
-            ✓
+          <span
+            className={`absolute bottom-0 right-1 w-4 h-4 rounded-full border-2 border-slate-900 flex items-center justify-center text-[9px] font-bold text-white ${
+              userAddress ? "bg-emerald-500" : "bg-amber-500"
+            }`}
+          >
+            {userAddress ? "✓" : "!"}
           </span>
         </div>
 
@@ -228,11 +242,6 @@ export default function ProfilePanel({
         >
           Xem Bảng Xếp Hạng
         </button>
-      </div>
-
-      {/* RainbowKit Wallet Connect Pill */}
-      <div className="pt-2">
-        <ConnectButton showBalance={false} chainStatus="none" accountStatus="avatar" />
       </div>
     </aside>
   );
