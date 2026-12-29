@@ -8,6 +8,9 @@ echo.
 cd /d "%~dp0"
 
 echo [0/4] Dang don dep cac tien trinh cu tren cong 8545 va 3000 (neu co)...
+taskkill /FI "WINDOWTITLE eq 1. Hardhat Blockchain Node*" /T /F >nul 2>&1
+taskkill /FI "WINDOWTITLE eq 2. Chainlink VRF Daemon*" /T /F >nul 2>&1
+taskkill /FI "WINDOWTITLE eq 3. Web DApp Frontend*" /T /F >nul 2>&1
 for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":8545 " ^| findstr "LISTENING"') do taskkill /F /PID %%a >nul 2>&1
 for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":3000 " ^| findstr "LISTENING"') do taskkill /F /PID %%a >nul 2>&1
 ping -n 2 127.0.0.1 >nul
